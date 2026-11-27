@@ -161,7 +161,7 @@ frontend_origins = [
     origin.strip().rstrip("/")
     for origin in os.getenv(
         "FRONTEND_URL",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5181,http://127.0.0.1:5181",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5181,http://127.0.0.1:5181,https://sentinelai-alpha-liard.vercel.app",
     ).split(",")
     if origin.strip()
 ]
