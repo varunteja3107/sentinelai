@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import PageLayout from "../components/PageLayout";
 import { API_BASE as API } from "../api";
-
+const DATASET_API = API;
 const panel = {
   background: "#0F172A",
   border: "1px solid #263449",
@@ -87,14 +87,33 @@ export default function DatasetLab() {
       const body = new FormData();
       body.append("file", file);
 
-      const response = await fetch(`${API}/api/datasets/preview`, {
-        method: "POST",
-        body,
-      });
+      let response;
+      try {
+        response = await fetch(`${DATASET_API}/api/datasets/preview`, {
+          method: "POST",
+          body,
+        });
+      } catch (networkError) {
+        throw new Error(
+          `Network/upload connection failed: ${networkError.message || "Unable to reach the API."}`
+        );
+      }
 
-      const result = await response.json();
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error(
+          `Backend returned an unreadable response (HTTP ${response.status}).`
+        );
+      }
+
       if (!response.ok) {
-        throw new Error(result.detail || "Dataset preview failed.");
+        throw new Error(
+          typeof result.detail === "string"
+            ? result.detail
+            : `Dataset preview failed (HTTP ${response.status}).`
+        );
       }
 
       setData(result);
@@ -127,7 +146,7 @@ export default function DatasetLab() {
       const body = new FormData();
       body.append("file", file);
 
-      const response = await fetch(`${API}/api/datasets/intelligence`, {
+      const response = await fetch(`${DATASET_API}/api/datasets/intelligence`, {
         method: "POST",
         body,
       });
@@ -170,7 +189,7 @@ export default function DatasetLab() {
         : "";
 
       const response = await fetch(
-        `${API}/api/datasets/evaluate${query}`,
+        `${DATASET_API}/api/datasets/evaluate${query}`,
         { method: "POST", body }
       );
 
